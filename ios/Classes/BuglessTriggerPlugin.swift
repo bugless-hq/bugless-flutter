@@ -2,8 +2,8 @@ import CoreMotion
 import Flutter
 import UIKit
 
-/// Flutter's iOS bridge for ZeroBugs feedback events and preferences.
-public final class ZeroBugsTriggerPlugin: NSObject, FlutterPlugin {
+/// Flutter's iOS bridge for Bugless feedback events and preferences.
+public final class BuglessTriggerPlugin: NSObject, FlutterPlugin {
   private static let motion = CMMotionManager()
   private let channel: FlutterMethodChannel
   private let defaults = UserDefaults.standard
@@ -34,7 +34,7 @@ public final class ZeroBugsTriggerPlugin: NSObject, FlutterPlugin {
     let channel = FlutterMethodChannel(
       name: "dev.zerobugs/feedback_triggers", binaryMessenger: registrar.messenger()
     )
-    let plugin = ZeroBugsTriggerPlugin(channel: channel)
+    let plugin = BuglessTriggerPlugin(channel: channel)
     registrar.addMethodCallDelegate(plugin, channel: channel)
     registrar.publish(plugin)
   }

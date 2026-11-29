@@ -5,13 +5,13 @@ import 'dart:typed_data';
 
 import 'package:mime/mime.dart';
 import 'package:test/test.dart';
-import 'package:zerobugs/src/reporter.dart' show sendReport;
-import 'package:zerobugs/zerobugs.dart';
+import 'package:bugless/src/reporter.dart' show sendReport;
+import 'package:bugless/bugless.dart';
 
 const _token = 'synthetic-sdk-token';
 
-TypeMatcher<ZeroBugsException> _failure(String code, {int? status}) =>
-    isA<ZeroBugsException>()
+TypeMatcher<BuglessException> _failure(String code, {int? status}) =>
+    isA<BuglessException>()
         .having((error) => error.code, 'code', code)
         .having((error) => error.statusCode, 'statusCode', status);
 
@@ -19,11 +19,11 @@ void main() {
   test('requires a nonblank SDK token safe for use in the HTTP header', () {
     for (final token in ['', '  ', 'abc\nxyz', 'token with spaces', '🚫']) {
       expect(
-        () => ZeroBugsReporter(sdkToken: token),
+        () => BuglessReporter(sdkToken: token),
         throwsA(_failure('invalid_sdk_token')),
       );
     }
-    expect(ZeroBugsReporter(sdkToken: ' $_token '), isA<ZeroBugsReporter>());
+    expect(BuglessReporter(sdkToken: ' $_token '), isA<BuglessReporter>());
   });
 
   late HttpServer server;
@@ -36,7 +36,7 @@ void main() {
   tearDown(() => server.close(force: true));
 
   Future<String> submit(
-    ZeroBugsReport report, {
+    BuglessReport report, {
     String platform = 'ios',
     Duration timeout = const Duration(seconds: 3),
   }) {
@@ -53,21 +53,21 @@ void main() {
     test('sends user-triggered multipart feedback on $platform', () async {
       final png = Uint8List.fromList([0x89, 0x50, 0x4e, 0x47, 13, 10, 26, 10]);
       final originalPng = List<int>.of(png);
-      final screenshot = ZeroBugsScreenshot.png(png);
+      final screenshot = BuglessScreenshot.png(png);
       png[0] = 0;
       final attributes = {'handle': 'synthetic-reporter'};
-      final report = ZeroBugsReport(
+      final report = BuglessReport(
         description: '  Synthetic feedback 🧪  ',
         email: platform == 'ios' ? '  qa@example.test ' : '  ',
-        type: ZeroBugsReportType.suggestion,
+        type: BuglessReportType.suggestion,
         appVersion: '1.0 (2)',
         osVersion: 'test OS',
         deviceInfo: 'test device',
         attributes: attributes,
         screenshots: [screenshot],
         attachments: [
-          ZeroBugsAttachment.text('context.txt', 'text context'),
-          ZeroBugsAttachment.json('event.json', {'tap': true}),
+          BuglessAttachment.text('context.txt', 'text context'),
+          BuglessAttachment.json('event.json', {'tap': true}),
         ],
       );
       attributes.clear();
@@ -158,7 +158,7 @@ void main() {
       await Future.wait([
         served,
         expectLater(
-          submit(ZeroBugsReport(description: 'test')),
+          submit(BuglessReport(description: 'test')),
           throwsA(_failure(code, status: status)),
         ),
       ]);
@@ -186,7 +186,7 @@ void main() {
     await Future.wait([
       served,
       expectLater(
-        submit(ZeroBugsReport(description: 'test')),
+        submit(BuglessReport(description: 'test')),
         throwsA(_failure('unexpected_response', status: 307)),
       ),
     ]);
@@ -203,7 +203,7 @@ void main() {
     });
     await expectLater(
       submit(
-        ZeroBugsReport(description: 'test'),
+        BuglessReport(description: 'test'),
         timeout: const Duration(milliseconds: 300),
       ),
       throwsA(_failure('timeout')),
@@ -215,7 +215,7 @@ void main() {
   test('reports transport errors without embedding application data', () async {
     await server.close(force: true);
     await expectLater(
-      submit(ZeroBugsReport(description: 'private synthetic description')),
+      submit(BuglessReport(description: 'private synthetic description')),
       throwsA(
         _failure('network_error')
             .having(
@@ -233,45 +233,45 @@ void main() {
   });
 
   test('validates inputs and multipart limits before connecting', () async {
-    final attachment = ZeroBugsAttachment.text('context.txt', 'test');
-    final large = ZeroBugsAttachment.text('large.txt', 'x' * (7 * 1024 * 1024));
+    final attachment = BuglessAttachment.text('context.txt', 'test');
+    final large = BuglessAttachment.text('large.txt', 'x' * (7 * 1024 * 1024));
     var requests = 0;
     server.listen((request) {
       requests++;
       request.response.close();
     });
     for (final (report, code) in [
-      (ZeroBugsReport(description: '   '), 'invalid_request'),
-      (ZeroBugsReport(description: 'x' * 2501), 'invalid_request'),
-      (ZeroBugsReport(description: 'test', email: 'x'), 'invalid_request'),
+      (BuglessReport(description: '   '), 'invalid_request'),
+      (BuglessReport(description: 'x' * 2501), 'invalid_request'),
+      (BuglessReport(description: 'test', email: 'x'), 'invalid_request'),
       (
-        ZeroBugsReport(description: 'test', appVersion: 'x' * 51),
+        BuglessReport(description: 'test', appVersion: 'x' * 51),
         'invalid_request',
       ),
       (
-        ZeroBugsReport(
+        BuglessReport(
           description: 'test',
           attachments: List.filled(11, attachment),
         ),
         'payload_too_large',
       ),
       (
-        ZeroBugsReport(description: 'test', attachments: [large, large, large]),
+        BuglessReport(description: 'test', attachments: [large, large, large]),
         'payload_too_large',
       ),
     ]) {
       await expectLater(submit(report), throwsA(_failure(code)));
     }
     expect(
-      () => ZeroBugsScreenshot.png(Uint8List(8)),
+      () => BuglessScreenshot.png(Uint8List(8)),
       throwsA(_failure('unsupported_file_type')),
     );
     expect(
-      () => ZeroBugsAttachment.text('test.txt', 'x' * (10 * 1024 * 1024)),
+      () => BuglessAttachment.text('test.txt', 'x' * (10 * 1024 * 1024)),
       throwsA(_failure('payload_too_large')),
     );
     expect(
-      () => ZeroBugsAttachment.text('../test.txt', 'text'),
+      () => BuglessAttachment.text('../test.txt', 'text'),
       throwsA(_failure('invalid_request')),
     );
     expect(requests, 0);

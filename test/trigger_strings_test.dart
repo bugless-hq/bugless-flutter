@@ -1,5 +1,5 @@
 import 'package:test/test.dart';
-import 'package:zerobugs/src/trigger_strings.dart';
+import 'package:bugless/src/trigger_strings.dart';
 
 void main() {
   test('matches the English trigger wording and falls back to English', () {

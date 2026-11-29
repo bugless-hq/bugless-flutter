@@ -1,8 +1,8 @@
-name: zerobugs
+name: bugless
 description: Submit Bugless feedback from Flutter apps on Android and iOS.
-version: 0.1.0
-repository: https://github.com/bugless-hq/0bugs-flutter
-issue_tracker: https://github.com/bugless-hq/0bugs-flutter/issues
+version: 0.2.0
+repository: https://github.com/bugless-hq/bugless-flutter
+issue_tracker: https://github.com/bugless-hq/bugless-flutter/issues
 platforms:
   android:
   ios:
@@ -23,7 +23,7 @@ flutter:
   plugin:
     platforms:
       android:
-        package: dev.zerobugs.flutter
-        pluginClass: ZeroBugsTriggerPlugin
+        package: dev.bugless.flutter
+        pluginClass: BuglessTriggerPlugin
       ios:
-        pluginClass: ZeroBugsTriggerPlugin
+        pluginClass: BuglessTriggerPlugin

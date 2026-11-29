@@ -2,7 +2,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/material.dart';
-import 'package:zerobugs/zerobugs.dart';
+import 'package:bugless/bugless.dart';
 
 const _token = 'synthetic-sdk-token';
 const _description = 'Synthetic Flutter runtime feedback';
@@ -88,9 +88,9 @@ Future<String> _submit() async {
     });
     final endpoint = Uri.parse('http://127.0.0.1:${server.port}/api/reports');
     final id = await HttpOverrides.runZoned(
-      () => ZeroBugsReporter(
+      () => BuglessReporter(
         sdkToken: _token,
-      ).submit(ZeroBugsReport(description: _description)),
+      ).submit(BuglessReport(description: _description)),
       createHttpClient: (_) => _LoopbackClient(client, endpoint),
     );
     if (id != _reportId) throw StateError('Unexpected report ID.');

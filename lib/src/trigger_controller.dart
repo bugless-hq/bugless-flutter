@@ -7,7 +7,7 @@ import 'feedback.dart';
 import 'reporter.dart';
 
 /// The event the host app uses to open the feedback flow automatically.
-enum ZeroBugsTriggerMode {
+enum BuglessTriggerMode {
   /// Opens when the foreground device detects a shake.
   shake,
 
@@ -22,39 +22,39 @@ enum ZeroBugsTriggerMode {
 ///
 /// Create the controller once, call [start] with a mounted context below the
 /// app's navigator, and call [dispose] when its owner is disposed.
-final class ZeroBugsTriggerController with WidgetsBindingObserver {
+final class BuglessTriggerController with WidgetsBindingObserver {
   /// Creates a controller with the selected [mode], initially manual by default.
   ///
   /// [reporter] submits feedback and [appName] appears in the selector title.
   /// [captureScreenshot] can capture the host before a manual or shake opening.
-  ZeroBugsTriggerController({
-    required ZeroBugsReporter reporter,
+  BuglessTriggerController({
+    required BuglessReporter reporter,
     required String appName,
-    ZeroBugsTriggerMode mode = ZeroBugsTriggerMode.manual,
-    Future<ZeroBugsScreenshot?> Function()? captureScreenshot,
+    BuglessTriggerMode mode = BuglessTriggerMode.manual,
+    Future<BuglessScreenshot?> Function()? captureScreenshot,
   }) : _reporter = reporter,
        _appName = appName,
        _mode = mode,
        _captureScreenshot = captureScreenshot;
 
   static const _channel = MethodChannel('dev.zerobugs/feedback_triggers');
-  static ZeroBugsTriggerController? _owner;
+  static BuglessTriggerController? _owner;
   static Future<void> _platformQueue = Future<void>.value();
   static int _nextRevision = 0;
 
-  final ZeroBugsReporter _reporter;
+  final BuglessReporter _reporter;
   final String _appName;
-  final Future<ZeroBugsScreenshot?> Function()? _captureScreenshot;
+  final Future<BuglessScreenshot?> Function()? _captureScreenshot;
   final _preference = ValueNotifier<FeedbackTriggerPreference?>(null);
   BuildContext? _context;
-  ZeroBugsTriggerMode _mode;
+  BuglessTriggerMode _mode;
   int _revision = 0;
   bool _foreground = false;
   bool _disposed = false;
   Future<String?>? _flow;
 
   /// The host's currently selected trigger mode.
-  ZeroBugsTriggerMode get mode => _mode;
+  BuglessTriggerMode get mode => _mode;
 
   /// Connects the controller to the app's navigator and starts its listener.
   ///
@@ -63,7 +63,7 @@ final class ZeroBugsTriggerController with WidgetsBindingObserver {
     if (_disposed) throw StateError('This feedback controller is disposed.');
     if (!context.mounted) return Future<void>.value();
     if (_owner != null && !identical(_owner, this)) {
-      throw StateError('Stop the active ZeroBugs trigger controller first.');
+      throw StateError('Stop the active Bugless trigger controller first.');
     }
     _context = context;
     if (_owner != this) {
@@ -77,7 +77,7 @@ final class ZeroBugsTriggerController with WidgetsBindingObserver {
   }
 
   /// Selects an event source and restores that mode's own saved preference.
-  Future<void> setMode(ZeroBugsTriggerMode mode) {
+  Future<void> setMode(BuglessTriggerMode mode) {
     if (_disposed) throw StateError('This feedback controller is disposed.');
     if (_mode == mode) return Future<void>.value();
     _mode = mode;
@@ -211,7 +211,7 @@ final class ZeroBugsTriggerController with WidgetsBindingObserver {
             : _mayHandle(revision!, automaticMode));
 
     if (!canPresent()) return null;
-    final flow = presentZeroBugsFeedback(
+    final flow = presentBuglessFeedback(
       host,
       reporter: _reporter,
       appName: _appName,
@@ -256,7 +256,7 @@ final class ZeroBugsTriggerController with WidgetsBindingObserver {
           FlutterErrorDetails(
             exception: error,
             stack: stack,
-            library: 'ZeroBugs feedback triggers',
+            library: 'Bugless feedback triggers',
           ),
         );
       }),

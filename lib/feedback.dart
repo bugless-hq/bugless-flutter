@@ -1,7 +1,7 @@
-/// The ZeroBugs Flutter feedback flow.
+/// The Bugless Flutter feedback flow.
 library;
 
-export 'src/feedback.dart' show showZeroBugsFeedback;
+export 'src/feedback.dart' show showBuglessFeedback;
 
 export 'src/trigger_controller.dart'
-    show ZeroBugsTriggerController, ZeroBugsTriggerMode;
+    show BuglessTriggerController, BuglessTriggerMode;

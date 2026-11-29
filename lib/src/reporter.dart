@@ -29,11 +29,11 @@ bool isValidReportEmail(String input) {
 }
 
 /// Returns a read-only view of the screenshot for the feedback presenter.
-Uint8List screenshotPreviewBytes(ZeroBugsScreenshot screenshot) =>
+Uint8List screenshotPreviewBytes(BuglessScreenshot screenshot) =>
     screenshot._file.bytes.asUnmodifiableView();
 
 /// The category assigned to a report when it is submitted.
-enum ZeroBugsReportType {
+enum BuglessReportType {
   /// An incorrect or unexpected app behavior.
   bug,
 
@@ -45,39 +45,39 @@ enum ZeroBugsReportType {
 }
 
 /// An immutable screenshot encoded as PNG or JPEG.
-final class ZeroBugsScreenshot {
-  ZeroBugsScreenshot._(this._file);
+final class BuglessScreenshot {
+  BuglessScreenshot._(this._file);
 
   /// Copies a PNG image for upload.
-  factory ZeroBugsScreenshot.png(Uint8List bytes) {
+  factory BuglessScreenshot.png(Uint8List bytes) {
     const signature = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
     if (bytes.length < signature.length ||
         !Iterable<int>.generate(
           signature.length,
         ).every((index) => bytes[index] == signature[index])) {
-      throw const ZeroBugsException._(
+      throw const BuglessException._(
         'unsupported_file_type',
         'Use a PNG image.',
       );
     }
-    return ZeroBugsScreenshot._(
+    return BuglessScreenshot._(
       _ReportFile('screenshot.png', 'image/png', bytes),
     );
   }
 
   /// Copies a JPEG image for upload.
-  factory ZeroBugsScreenshot.jpeg(Uint8List bytes) {
+  factory BuglessScreenshot.jpeg(Uint8List bytes) {
     if (bytes.length < 8 ||
         bytes[0] != 0xff ||
         bytes[1] != 0xd8 ||
         bytes[bytes.length - 2] != 0xff ||
         bytes.last != 0xd9) {
-      throw const ZeroBugsException._(
+      throw const BuglessException._(
         'unsupported_file_type',
         'Use a JPEG image.',
       );
     }
-    return ZeroBugsScreenshot._(
+    return BuglessScreenshot._(
       _ReportFile('screenshot.jpg', 'image/jpeg', bytes),
     );
   }
@@ -86,28 +86,28 @@ final class ZeroBugsScreenshot {
 }
 
 /// An immutable text or JSON file supplied by the app.
-final class ZeroBugsAttachment {
-  ZeroBugsAttachment._(this._file);
+final class BuglessAttachment {
+  BuglessAttachment._(this._file);
 
   /// Creates a UTF-8 plain text attachment with the given base filename.
-  factory ZeroBugsAttachment.text(String filename, String content) {
-    return ZeroBugsAttachment._(
+  factory BuglessAttachment.text(String filename, String content) {
+    return BuglessAttachment._(
       _ReportFile(filename, 'text/plain', utf8.encode(content)),
     );
   }
 
   /// Creates a JSON attachment from a JSON-encodable value.
-  factory ZeroBugsAttachment.json(String filename, Object? value) {
+  factory BuglessAttachment.json(String filename, Object? value) {
     final String encoded;
     try {
       encoded = jsonEncode(value);
     } on JsonUnsupportedObjectError {
-      throw const ZeroBugsException._(
+      throw const BuglessException._(
         'invalid_request',
         'Provide a JSON-encodable attachment value.',
       );
     }
-    return ZeroBugsAttachment._(
+    return BuglessAttachment._(
       _ReportFile(filename, 'application/json', utf8.encode(encoded)),
     );
   }
@@ -124,7 +124,7 @@ final class _ReportFile {
         filename.contains('/') ||
         filename.contains('\\') ||
         filename.codeUnits.any((unit) => unit < 0x20 || unit == 0x7f)) {
-      throw const ZeroBugsException._(
+      throw const BuglessException._(
         'invalid_request',
         'Use a valid base filename.',
       );
@@ -137,7 +137,7 @@ final class _ReportFile {
 
   static Uint8List _copy(Uint8List bytes) {
     if (bytes.lengthInBytes >= _maxFileBytes) {
-      throw const ZeroBugsException._(
+      throw const BuglessException._(
         'payload_too_large',
         'Keep each file under 10 MiB.',
       );
@@ -154,18 +154,18 @@ final class _ReportFile {
 }
 
 /// A snapshot of feedback and any context that the app chooses to include.
-final class ZeroBugsReport {
+final class BuglessReport {
   /// Creates a report, copying the supplied collections.
-  ZeroBugsReport({
+  BuglessReport({
     required this.description,
-    this.type = ZeroBugsReportType.bug,
+    this.type = BuglessReportType.bug,
     this.email,
     this.appVersion,
     this.osVersion,
     this.deviceInfo,
     Map<String, String> attributes = const {},
-    List<ZeroBugsScreenshot> screenshots = const [],
-    List<ZeroBugsAttachment> attachments = const [],
+    List<BuglessScreenshot> screenshots = const [],
+    List<BuglessAttachment> attachments = const [],
   }) : attributes = Map.unmodifiable(attributes),
        screenshots = List.unmodifiable(screenshots),
        attachments = List.unmodifiable(attachments);
@@ -174,7 +174,7 @@ final class ZeroBugsReport {
   final String description;
 
   /// The feedback category.
-  final ZeroBugsReportType type;
+  final BuglessReportType type;
 
   /// The optional contact email. Blank input is treated as anonymous.
   final String? email;
@@ -192,15 +192,15 @@ final class ZeroBugsReport {
   final Map<String, String> attributes;
 
   /// Up to ten explicitly chosen screenshots.
-  final List<ZeroBugsScreenshot> screenshots;
+  final List<BuglessScreenshot> screenshots;
 
   /// Up to ten explicitly chosen text or JSON attachments.
-  final List<ZeroBugsAttachment> attachments;
+  final List<BuglessAttachment> attachments;
 }
 
 /// An actionable report setup, validation, transport, or HTTP failure.
-final class ZeroBugsException implements Exception {
-  const ZeroBugsException._(this.code, this.message, {this.statusCode});
+final class BuglessException implements Exception {
+  const BuglessException._(this.code, this.message, {this.statusCode});
 
   /// A machine-readable SDK or server error code.
   final String code;
@@ -212,17 +212,17 @@ final class ZeroBugsException implements Exception {
   final int? statusCode;
 
   @override
-  String toString() => 'ZeroBugsException($code): $message';
+  String toString() => 'BuglessException($code): $message';
 }
 
-/// Sends feedback for one ZeroBugs project on Android or iOS.
-final class ZeroBugsReporter {
+/// Sends feedback for one Bugless project on Android or iOS.
+final class BuglessReporter {
   /// Configures the reporter with the project's SDK token.
-  ZeroBugsReporter({required String sdkToken}) : _sdkToken = sdkToken.trim() {
+  BuglessReporter({required String sdkToken}) : _sdkToken = sdkToken.trim() {
     if (!_tokenPattern.hasMatch(_sdkToken)) {
-      throw const ZeroBugsException._(
+      throw const BuglessException._(
         'invalid_sdk_token',
-        'Configure a valid ZeroBugs project SDK token.',
+        'Configure a valid Bugless project SDK token.',
       );
     }
   }
@@ -231,15 +231,15 @@ final class ZeroBugsReporter {
 
   /// Sends a report once and returns its server-assigned ID.
   ///
-  /// Throws [ZeroBugsException] if the report cannot be confirmed.
-  Future<String> submit(ZeroBugsReport report) async {
+  /// Throws [BuglessException] if the report cannot be confirmed.
+  Future<String> submit(BuglessReport report) async {
     final platform = switch (Platform.operatingSystem) {
       'android' => 'android',
       'ios' => 'ios',
       _ =>
-        throw const ZeroBugsException._(
+        throw const BuglessException._(
           'unsupported_platform',
-          'Submit ZeroBugs feedback from Android or iOS.',
+          'Submit Bugless feedback from Android or iOS.',
         ),
     };
     return sendReport(
@@ -256,7 +256,7 @@ Future<String> sendReport({
   required Uri endpoint,
   required String sdkToken,
   required String platform,
-  required ZeroBugsReport report,
+  required BuglessReport report,
   Duration timeout = const Duration(seconds: 30),
 }) async {
   final request = _buildRequest(endpoint, sdkToken, platform, report);
@@ -268,7 +268,7 @@ Future<String> sendReport({
         .timeout(timeout);
     return _reportId(response);
   } on TimeoutException {
-    throw const ZeroBugsException._(
+    throw const BuglessException._(
       'timeout',
       'The report timed out. Check your connection before trying again.',
     );
@@ -281,20 +281,20 @@ Future<String> sendReport({
   }
 }
 
-const _networkFailure = ZeroBugsException._(
+const _networkFailure = BuglessException._(
   'network_error',
-  'Could not reach ZeroBugs. Check your internet connection.',
+  'Could not reach Bugless. Check your internet connection.',
 );
 
 http.MultipartRequest _buildRequest(
   Uri endpoint,
   String sdkToken,
   String platform,
-  ZeroBugsReport report,
+  BuglessReport report,
 ) {
   final description = report.description.trim();
   if (description.isEmpty || description.length > 2500) {
-    throw const ZeroBugsException._(
+    throw const BuglessException._(
       'invalid_request',
       'Enter a description between 1 and 2,500 characters.',
     );
@@ -302,7 +302,7 @@ http.MultipartRequest _buildRequest(
 
   final email = report.email?.trim() ?? '';
   if (!isValidReportEmail(email)) {
-    throw const ZeroBugsException._(
+    throw const BuglessException._(
       'invalid_request',
       'Enter a valid email address.',
     );
@@ -310,7 +310,7 @@ http.MultipartRequest _buildRequest(
 
   if (report.screenshots.length > _maxFilesPerKind ||
       report.attachments.length > _maxFilesPerKind) {
-    throw const ZeroBugsException._(
+    throw const BuglessException._(
       'payload_too_large',
       'Include up to 10 screenshots and 10 attachments.',
     );
@@ -333,7 +333,7 @@ http.MultipartRequest _buildRequest(
   if (fields.values.any(
     (value) => utf8.encode(value).length >= _maxFieldBytes,
   )) {
-    throw const ZeroBugsException._(
+    throw const BuglessException._(
       'payload_too_large',
       'Keep each report field under 5 MiB.',
     );
@@ -351,7 +351,7 @@ http.MultipartRequest _buildRequest(
             attachment._file.multipart('attachments'),
         ]);
   if (request.contentLength > _maxReportBytes) {
-    throw const ZeroBugsException._(
+    throw const BuglessException._(
       'payload_too_large',
       'Keep the complete report within 20 MiB.',
     );
@@ -361,7 +361,7 @@ http.MultipartRequest _buildRequest(
 
 String _metadata(String value, String label, int maxLength) {
   if (value.runes.length > maxLength || value.contains('\u0000')) {
-    throw ZeroBugsException._(
+    throw BuglessException._(
       'invalid_request',
       'Provide a valid $label of up to $maxLength characters.',
     );
@@ -392,11 +392,11 @@ String _reportId(http.Response response) {
     ),
     HttpStatus.forbidden when serverCode == 'tenant_suspended' => (
       'tenant_suspended',
-      'This ZeroBugs organization is suspended. Contact its administrator.',
+      'This Bugless organization is suspended. Contact its administrator.',
     ),
     HttpStatus.forbidden => (
       'project_key_invalid',
-      'Check that the ZeroBugs project SDK token is active.',
+      'Check that the Bugless project SDK token is active.',
     ),
     HttpStatus.requestEntityTooLarge => (
       'payload_too_large',
@@ -424,13 +424,13 @@ String _reportId(http.Response response) {
     ),
     >= 500 => (
       'server_error',
-      'ZeroBugs could not process the report. Try again later.',
+      'Bugless could not process the report. Try again later.',
     ),
-    _ => ('unexpected_response', 'ZeroBugs did not confirm the report.'),
+    _ => ('unexpected_response', 'Bugless did not confirm the report.'),
   };
   final code =
       serverCode is String && _codePattern.hasMatch(serverCode)
           ? serverCode
           : fallback;
-  throw ZeroBugsException._(code, message, statusCode: status);
+  throw BuglessException._(code, message, statusCode: status);
 }

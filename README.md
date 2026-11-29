@@ -10,10 +10,10 @@ the release tag.
 
 ```yaml
 dependencies:
-  zerobugs:
+  bugless:
     git:
-      url: https://github.com/bugless-hq/0bugs-flutter.git
-      ref: v0.1.0
+      url: https://github.com/bugless-hq/bugless-flutter.git
+      ref: v0.2.0
 ```
 
 Run `flutter pub get`. On Android, declare internet permission inside
@@ -24,19 +24,31 @@ can send reports.
 <uses-permission android:name="android.permission.INTERNET" />
 ```
 
+## Upgrade from 0.1.0
+
+Replace the `zerobugs` dependency with `bugless` and run `flutter pub get`.
+Update imports to `package:bugless/bugless.dart` and
+`package:bugless/feedback.dart`. Rename the `ZeroBugs…` Dart types to
+`Bugless…` and call `showBuglessFeedback`. Rebuild the app to register the
+renamed native plugin on Android and iOS.
+
+Use the same project SDK token, including the `ZEROBUGS_SDK_TOKEN` Dart
+define if you use the example setup. Existing shake and screenshot preferences
+carry over when you upgrade the same host app.
+
 ## Send feedback
 
 Use the SDK presenter from a feedback action in a Flutter app.
 
 ```dart
-import 'package:zerobugs/feedback.dart';
-import 'package:zerobugs/zerobugs.dart';
+import 'package:bugless/feedback.dart';
+import 'package:bugless/bugless.dart';
 
-final reporter = ZeroBugsReporter(
+final reporter = BuglessReporter(
   sdkToken: const String.fromEnvironment('ZEROBUGS_SDK_TOKEN'),
 );
 
-final reportId = await showZeroBugsFeedback(
+final reportId = await showBuglessFeedback(
   context,
   reporter: reporter,
   appName: 'My app',
@@ -58,15 +70,15 @@ and supports an optional `accentColor`.
 
 ### Automatic triggers
 
-Create a `ZeroBugsTriggerController` in the state that owns your app's feedback
+Create a `BuglessTriggerController` in the state that owns your app's feedback
 entry. Start it with a mounted context below a navigator and dispose of it
 with that state. Use one started controller per Flutter engine.
 
 ```dart
-final controller = ZeroBugsTriggerController(
+final controller = BuglessTriggerController(
   reporter: reporter,
   appName: 'My app',
-  mode: ZeroBugsTriggerMode.shake,
+  mode: BuglessTriggerMode.shake,
 );
 
 // Call after the host is mounted.
@@ -76,7 +88,7 @@ await controller.start(context);
 await controller.open();
 
 // A host can change its configured mode at runtime.
-await controller.setMode(ZeroBugsTriggerMode.screenshot);
+await controller.setMode(BuglessTriggerMode.screenshot);
 
 // Call when disposing the host.
 controller.dispose();
@@ -107,20 +119,20 @@ motion samples are used locally to detect a shake.
 ### Direct submission
 
 Use the existing transport API for a custom reporting experience. It returns
-the report ID and throws `ZeroBugsException` with a code and displayable
+the report ID and throws `BuglessException` with a code and displayable
 message when confirmation fails. A connection failure or timeout can occur
 after the server has accepted a report.
 
 ```dart
-import 'package:zerobugs/zerobugs.dart';
+import 'package:bugless/bugless.dart';
 
-final reporter = ZeroBugsReporter(
+final reporter = BuglessReporter(
   sdkToken: const String.fromEnvironment('ZEROBUGS_SDK_TOKEN'),
 );
 
 Future<String> sendFeedback(String description, {String? email}) {
   return reporter.submit(
-    ZeroBugsReport(description: description, email: email),
+    BuglessReport(description: description, email: email),
   );
 }
 ```
@@ -128,8 +140,8 @@ Future<String> sendFeedback(String description, {String? email}) {
 The email is optional. You can set a report category, app version, OS version,
 device model, or an attribute such as a user handle. The SDK chooses the
 platform from the running device. Attach explicitly selected PNG or JPEG
-screenshots, plain text, or JSON with `ZeroBugsScreenshot` and
-`ZeroBugsAttachment`. Each report accepts up to ten screenshots and ten
+screenshots, plain text, or JSON with `BuglessScreenshot` and
+`BuglessAttachment`. Each report accepts up to ten screenshots and ten
 attachments. Keep each file under 10 MiB and the full multipart body within
 20 MiB. The app controls the content it sends, including any diagnostic data.
 Review that content for sensitive information before adding it to a report.
@@ -141,9 +153,9 @@ a Flutter host, lets the host select its trigger mode, and supplies a capture of
 iOS app scaffolding using your installed Flutter SDK.
 
 ```sh
-git clone --branch v0.1.0 https://github.com/bugless-hq/0bugs-flutter.git
-cd 0bugs-flutter/example
-flutter create --empty --platforms=android,ios --project-name zerobugs_flutter_example .
+git clone --branch v0.2.0 https://github.com/bugless-hq/bugless-flutter.git
+cd bugless-flutter/example
+flutter create --empty --platforms=android,ios --project-name bugless_flutter_example .
 flutter pub get
 flutter run --dart-define=ZEROBUGS_SDK_TOKEN="$ZEROBUGS_SDK_TOKEN"
 ```

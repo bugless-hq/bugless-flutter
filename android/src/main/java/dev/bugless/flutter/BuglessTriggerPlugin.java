@@ -1,4 +1,4 @@
-package dev.zerobugs.flutter;
+package dev.bugless.flutter;
 
 import android.app.Activity;
 import android.app.Application;
@@ -21,8 +21,8 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding;
 import io.flutter.plugin.common.MethodCall;
 import io.flutter.plugin.common.MethodChannel;
 
-/** Android bridge for foreground ZeroBugs trigger events and settings. */
-public final class ZeroBugsTriggerPlugin implements FlutterPlugin, ActivityAware,
+/** Android bridge for foreground Bugless trigger events and settings. */
+public final class BuglessTriggerPlugin implements FlutterPlugin, ActivityAware,
         MethodChannel.MethodCallHandler, Application.ActivityLifecycleCallbacks {
 
     private MethodChannel channel;

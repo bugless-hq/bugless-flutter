@@ -1,4 +1,4 @@
-name: zerobugs_flutter_example
+name: bugless_flutter_example
 description: A user-triggered feedback form for the Bugless Flutter SDK.
 publish_to: none
 version: 1.0.0+1
@@ -7,7 +7,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
-  zerobugs:
+  bugless:
     path: ..
 flutter:
   uses-material-design: true

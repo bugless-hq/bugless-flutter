@@ -1,5 +1,5 @@
-group = 'dev.zerobugs.flutter'
-version = '0.1.0'
+group = 'dev.bugless.flutter'
+version = '0.2.0'
 
 buildscript {
     repositories {
@@ -14,7 +14,7 @@ buildscript {
 apply plugin: 'com.android.library'
 
 android {
-    namespace 'dev.zerobugs.flutter'
+    namespace 'dev.bugless.flutter'
     compileSdk 35
 
     defaultConfig {

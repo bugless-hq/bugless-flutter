@@ -16,17 +16,17 @@ import 'trigger_strings.dart';
 ///
 /// The default [accentColor] is the adaptive system blue. The future resolves
 /// to the confirmed report ID after Understood, or null on other dismissal.
-Future<String?> showZeroBugsFeedback(
+Future<String?> showBuglessFeedback(
   BuildContext context, {
-  required ZeroBugsReporter reporter,
+  required BuglessReporter reporter,
   required String appName,
   String initialDescription = '',
   String initialEmail = '',
   Color? accentColor,
-  List<ZeroBugsScreenshot> screenshots = const [],
-  List<ZeroBugsAttachment> attachments = const [],
-  Future<ZeroBugsScreenshot?> Function()? captureScreenshot,
-}) => presentZeroBugsFeedback(
+  List<BuglessScreenshot> screenshots = const [],
+  List<BuglessAttachment> attachments = const [],
+  Future<BuglessScreenshot?> Function()? captureScreenshot,
+}) => presentBuglessFeedback(
   context,
   reporter: reporter,
   appName: appName,
@@ -44,16 +44,16 @@ typedef FeedbackTriggerPreference = ({String mode, bool enabled});
 bool _presentingFeedback = false;
 
 /// Presents the shared flow with optional trigger state and a delayed-open guard.
-Future<String?> presentZeroBugsFeedback(
+Future<String?> presentBuglessFeedback(
   BuildContext context, {
-  required ZeroBugsReporter reporter,
+  required BuglessReporter reporter,
   required String appName,
   String initialDescription = '',
   String initialEmail = '',
   Color? accentColor,
-  List<ZeroBugsScreenshot> screenshots = const [],
-  List<ZeroBugsAttachment> attachments = const [],
-  Future<ZeroBugsScreenshot?> Function()? captureScreenshot,
+  List<BuglessScreenshot> screenshots = const [],
+  List<BuglessAttachment> attachments = const [],
+  Future<BuglessScreenshot?> Function()? captureScreenshot,
   bool Function()? shouldPresent,
   ValueListenable<FeedbackTriggerPreference?>? triggerPreference,
   ValueChanged<bool>? onTriggerChanged,
@@ -115,13 +115,13 @@ class _FeedbackSheet extends StatefulWidget {
     required this.onTriggerChanged,
   });
 
-  final ZeroBugsReporter reporter;
+  final BuglessReporter reporter;
   final String appName;
   final String initialDescription;
   final String initialEmail;
   final Color accent;
-  final List<ZeroBugsScreenshot> screenshots;
-  final List<ZeroBugsAttachment> attachments;
+  final List<BuglessScreenshot> screenshots;
+  final List<BuglessAttachment> attachments;
   final ValueListenable<FeedbackTriggerPreference?>? triggerPreference;
   final ValueChanged<bool>? onTriggerChanged;
 
@@ -135,7 +135,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
     text: _limitedDescription(widget.initialDescription),
   );
   final _descriptionFocus = FocusNode();
-  ZeroBugsReportType? _type;
+  BuglessReportType? _type;
   bool _sending = false;
   String? _receipt;
 
@@ -153,7 +153,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
       _description.text.length <= _descriptionLimit &&
       isValidReportEmail(_email.text);
 
-  Future<void> _select(ZeroBugsReportType type) async {
+  Future<void> _select(BuglessReportType type) async {
     setState(() => _type = type);
     await Future<void>.delayed(const Duration(milliseconds: 500));
     if (mounted && _receipt == null && !_sending) {
@@ -166,7 +166,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
     setState(() => _sending = true);
     try {
       final reportId = await widget.reporter.submit(
-        ZeroBugsReport(
+        BuglessReport(
           description: _description.text,
           email: _email.text,
           type: _type!,
@@ -177,7 +177,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
       if (!mounted) return;
       FocusScope.of(context).unfocus();
       setState(() => _receipt = reportId);
-    } on ZeroBugsException catch (error) {
+    } on BuglessException catch (error) {
       if (!mounted) return;
       final message = switch (error.statusCode) {
         final int status =>
@@ -290,10 +290,10 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
           ),
         ),
         const SizedBox(height: 28),
-        for (final type in ZeroBugsReportType.values)
+        for (final type in BuglessReportType.values)
           Padding(
             padding: EdgeInsets.only(
-              bottom: type == ZeroBugsReportType.values.last ? 0 : 8,
+              bottom: type == BuglessReportType.values.last ? 0 : 8,
             ),
             child: CupertinoButton(
               padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -833,31 +833,31 @@ class _Palette {
   final Color green;
   final Color blue;
 
-  Color categoryColor(ZeroBugsReportType type) => switch (type) {
-    ZeroBugsReportType.bug => orange,
-    ZeroBugsReportType.suggestion => green,
-    ZeroBugsReportType.question => blue,
+  Color categoryColor(BuglessReportType type) => switch (type) {
+    BuglessReportType.bug => orange,
+    BuglessReportType.suggestion => green,
+    BuglessReportType.question => blue,
   };
 }
 
-extension on ZeroBugsReportType {
+extension on BuglessReportType {
   String get title => switch (this) {
-    ZeroBugsReportType.bug => 'Report an issue',
-    ZeroBugsReportType.suggestion => 'Suggest a feature',
-    ZeroBugsReportType.question => 'Ask a question',
+    BuglessReportType.bug => 'Report an issue',
+    BuglessReportType.suggestion => 'Suggest a feature',
+    BuglessReportType.question => 'Ask a question',
   };
 
   String get prompt => switch (this) {
-    ZeroBugsReportType.bug =>
+    BuglessReportType.bug =>
       'Briefly explain the issue or what is not working.',
-    ZeroBugsReportType.suggestion =>
+    BuglessReportType.suggestion =>
       'Briefly describe a feature you would like to see in the app.',
-    ZeroBugsReportType.question => 'Ask your question here.',
+    BuglessReportType.question => 'Ask your question here.',
   };
 
   IconData get icon => switch (this) {
-    ZeroBugsReportType.bug => CupertinoIcons.exclamationmark_triangle_fill,
-    ZeroBugsReportType.suggestion => CupertinoIcons.lightbulb_fill,
-    ZeroBugsReportType.question => CupertinoIcons.question_circle_fill,
+    BuglessReportType.bug => CupertinoIcons.exclamationmark_triangle_fill,
+    BuglessReportType.suggestion => CupertinoIcons.lightbulb_fill,
+    BuglessReportType.question => CupertinoIcons.question_circle_fill,
   };
 }

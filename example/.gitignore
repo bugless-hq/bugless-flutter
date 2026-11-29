@@ -1,0 +1,6 @@
+android/
+ios/
+.metadata
+*.iml
+.flutter-plugins
+.flutter-plugins-dependencies

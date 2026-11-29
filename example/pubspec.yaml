@@ -1,5 +1,5 @@
 name: zerobugs_flutter_example
-description: A user-triggered feedback form for the ZeroBugs Flutter SDK.
+description: A user-triggered feedback form for the Bugless Flutter SDK.
 publish_to: none
 version: 1.0.0+1
 environment:

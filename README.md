@@ -1,6 +1,6 @@
-# ZeroBugs for Flutter
+# Bugless for Flutter
 
-Submit feedback from Flutter apps running on Android and iOS. The SDK uses Dart
+Submit feedback to Bugless from Flutter apps running on Android and iOS. The SDK uses Dart
 HTTP and includes a Flutter plugin for automatic device triggers. Use Flutter 3.29 or later.
 
 ## Install

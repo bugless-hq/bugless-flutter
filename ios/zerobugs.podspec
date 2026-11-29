@@ -1,8 +1,8 @@
 Pod::Spec.new do |s|
   s.name             = 'zerobugs'
   s.version          = '0.1.0'
-  s.summary          = 'ZeroBugs feedback triggers for Flutter.'
-  s.description      = 'Native events and local preferences for the ZeroBugs Flutter SDK.'
+  s.summary          = 'Bugless feedback triggers for Flutter.'
+  s.description      = 'Native events and local preferences for the Bugless Flutter SDK.'
   s.homepage         = 'https://github.com/bugless-hq/0bugs-flutter'
   s.author           = 'ZeroBugs'
   s.license          = { :type => 'MIT', :file => '../LICENSE' }

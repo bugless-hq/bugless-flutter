@@ -6,7 +6,7 @@ import 'package:flutter/rendering.dart';
 import 'package:zerobugs/feedback.dart';
 import 'package:zerobugs/zerobugs.dart';
 
-/// Starts the host app for the ZeroBugs feedback presenter.
+/// Starts the host app for the Bugless feedback presenter.
 void main() => runApp(const FeedbackExample());
 
 /// A minimal host app that presents the SDK feedback flow.
@@ -17,7 +17,7 @@ class FeedbackExample extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return const CupertinoApp(
-      title: 'ZeroBugs Flutter example',
+      title: 'Bugless Flutter example',
       home: _FeedbackPage(),
     );
   }
@@ -44,7 +44,7 @@ class _FeedbackPageState extends State<_FeedbackPage> {
         reporter: ZeroBugsReporter(
           sdkToken: const String.fromEnvironment('ZEROBUGS_SDK_TOKEN'),
         ),
-        appName: 'ZeroBugs Flutter example',
+        appName: 'Bugless Flutter example',
         captureScreenshot: _captureHost,
       );
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -108,7 +108,7 @@ class _FeedbackPageState extends State<_FeedbackPage> {
       key: _host,
       child: CupertinoPageScaffold(
         navigationBar: const CupertinoNavigationBar(
-          middle: Text('ZeroBugs Flutter example'),
+          middle: Text('Bugless Flutter example'),
         ),
         child: Center(
           child: Column(

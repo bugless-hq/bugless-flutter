@@ -35,7 +35,7 @@ class _SmokeAppState extends State<_SmokeApp> {
   Widget build(BuildContext context) {
     return MaterialApp(
       home: Scaffold(
-        appBar: AppBar(title: const Text('ZeroBugs loopback smoke test')),
+        appBar: AppBar(title: const Text('Bugless loopback smoke test')),
         body: Center(
           child:
               _result == null

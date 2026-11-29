@@ -1,3 +1,10 @@
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset=".github/assets/bugless-lockup-white.svg">
+    <img src=".github/assets/bugless-lockup-black.svg" alt="Bugless" width="240">
+  </picture>
+</p>
+
 # Bugless for Flutter
 
 Submit feedback to Bugless from Flutter apps running on Android and iOS. The SDK uses Dart

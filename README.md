@@ -10,6 +10,10 @@
 Submit feedback to Bugless from Flutter apps running on Android and iOS. The SDK uses Dart
 HTTP and includes a Flutter plugin for automatic device triggers. Use Flutter 3.29 or later.
 
+> The stricter receipt checks and retry keys described here are in the
+> development branch. The installation instructions still pin v0.2.0, which
+> predates these changes.
+
 ## Install
 
 Add the public Git dependency to your Flutter app's `pubspec.yaml` and pin

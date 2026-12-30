@@ -64,7 +64,9 @@ final reportId = await showBuglessFeedback(
 
 The compact selector opens a category-specific form. The reporter can add an
 email or submit anonymously. On failure, the form keeps the draft and files so
-the reporter can retry. The presenter returns the ID after the reporter taps
+the reporter can retry. An unchanged form reuses its submission key and files.
+Editing or closing the form discards that retry state. The presenter returns
+the ID after the reporter taps
 **Understood**. It returns null on other dismissal.
 
 Pass `initialEmail` or `initialDescription` to prefill the form. Provide
@@ -152,6 +154,14 @@ screenshots, plain text, or JSON with `BuglessScreenshot` and
 attachments. Keep each file under 10 MiB and the full multipart body within
 20 MiB. The app controls the content it sends, including any diagnostic data.
 Review that content for sensitive information before adding it to a report.
+
+### Manual retries
+
+Keep the same `BuglessReport` instance when your app retries a failed or unconfirmed
+upload. Its fields and files are snapshots. The server compares the submitted
+content independently of multipart boundaries. A new instance or another send
+after a confirmed receipt starts a separate submission. The in-memory retry
+window lasts seven days. No background retry runs.
 
 ## Example
 

@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
+import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
@@ -153,8 +154,22 @@ final class _ReportFile {
   );
 }
 
+// The server scopes each UUID to the authenticated project.
+String _submissionKey() {
+  final random = Random.secure();
+  final bytes = List.generate(16, (_) => random.nextInt(256));
+  bytes[6] = (bytes[6] & 0x0f) | 0x40;
+  bytes[8] = (bytes[8] & 0x3f) | 0x80;
+  final hex = bytes.map((n) => n.toRadixString(16).padLeft(2, '0')).join();
+  return '${hex.substring(0, 8)}-${hex.substring(8, 12)}-'
+      '${hex.substring(12, 16)}-${hex.substring(16, 20)}-${hex.substring(20)}';
+}
+
 /// A snapshot of feedback and any context that the app chooses to include.
+/// Reuse this instance to retry an unconfirmed submission to the same project.
 final class BuglessReport {
+  ({String key, DateTime started})? _pending;
+
   /// Creates a report, copying the supplied collections.
   BuglessReport({
     required this.description,
@@ -231,7 +246,9 @@ final class BuglessReporter {
 
   /// Sends a report once and returns its server-assigned ID.
   ///
-  /// Throws [BuglessException] if the report cannot be confirmed.
+  /// Throws [BuglessException] if the report cannot be confirmed. Retry with
+  /// the same [report] within seven days. Construct a new report for edits
+  /// or a separate submission. Success clears the pending request key.
   Future<String> submit(BuglessReport report) async {
     final platform = switch (Platform.operatingSystem) {
       'android' => 'android',
@@ -260,13 +277,24 @@ Future<String> sendReport({
   Duration timeout = const Duration(seconds: 30),
 }) async {
   final request = _buildRequest(endpoint, sdkToken, platform, report);
+  final pending =
+      report._pending ??= (key: _submissionKey(), started: DateTime.now());
+  if (DateTime.now().difference(pending.started) >= const Duration(days: 7)) {
+    throw const BuglessException._(
+      'idempotency_result_expired',
+      'The retry window has closed. Check for the original report before sending a new one.',
+    );
+  }
+  request.headers['Idempotency-Key'] = pending.key;
   final client = IOClient(HttpClient());
   try {
     final response = await client
         .send(request)
         .then(http.Response.fromStream)
         .timeout(timeout);
-    return _reportId(response);
+    final id = _reportId(response);
+    if (report._pending == pending) report._pending = null;
+    return id;
   } on TimeoutException {
     throw const BuglessException._(
       'timeout',
@@ -378,9 +406,11 @@ String _reportId(http.Response response) {
   }
 
   final status = response.statusCode;
-  if (payload case {
-    'reportId': final String id,
-  } when status == HttpStatus.created && id.trim().isNotEmpty) {
+  if (payload case {'reportId': final String id}
+      when status == HttpStatus.created &&
+          id.length <= 19 &&
+          RegExp(r'^[1-9][0-9]*$').hasMatch(id) &&
+          int.tryParse(id) != null) {
     return id;
   }
 

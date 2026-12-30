@@ -136,6 +136,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
   );
   final _descriptionFocus = FocusNode();
   BuglessReportType? _type;
+  BuglessReport? _draft;
   bool _sending = false;
   String? _receipt;
 
@@ -166,7 +167,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
     setState(() => _sending = true);
     try {
       final reportId = await widget.reporter.submit(
-        BuglessReport(
+        _draft ??= BuglessReport(
           description: _description.text,
           email: _email.text,
           type: _type!,
@@ -356,7 +357,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
                 label: 'Email address',
                 child: CupertinoTextField(
                   controller: _email,
-                  onChanged: (_) => setState(() {}),
+                  onChanged: (_) => setState(() => _draft = null),
                   decoration: null,
                   padding: const EdgeInsets.only(bottom: 9),
                   style: _text(palette.primary, 17),
@@ -384,7 +385,7 @@ class _FeedbackSheetState extends State<_FeedbackSheet> {
                     child: CupertinoTextField(
                       controller: _description,
                       focusNode: _descriptionFocus,
-                      onChanged: (_) => setState(() {}),
+                      onChanged: (_) => setState(() => _draft = null),
                       inputFormatters: [_descriptionFormatter],
                       decoration: null,
                       padding: EdgeInsets.zero,

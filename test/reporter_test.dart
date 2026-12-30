@@ -165,6 +165,45 @@ void main() {
     });
   }
 
+  test('an unconfirmed report reuses its key until success', () async {
+    final keys = <String?>[];
+    final replies = [
+      '0',
+      '01',
+      '12a',
+      '9223372036854775808',
+      '9223372036854775807',
+      '2',
+      '3',
+    ];
+    server.listen((request) async {
+      await request.drain<void>();
+      keys.add(request.headers.value('Idempotency-Key'));
+      request.response
+        ..statusCode = 201
+        ..write(jsonEncode({'reportId': replies[keys.length - 1]}));
+      await request.response.close();
+    });
+    final report = BuglessReport(description: 'Send once');
+    for (var i = 0; i < 4; i++) {
+      await expectLater(
+        submit(report),
+        throwsA(_failure('unexpected_response', status: 201)),
+      );
+    }
+    expect(await submit(report), '9223372036854775807');
+    expect(await submit(report), '2');
+    expect(await submit(BuglessReport(description: 'Edited')), '3');
+    expect(
+      keys.first,
+      matches(
+        r'^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$',
+      ),
+    );
+    expect(keys.take(5).toSet(), hasLength(1));
+    expect(keys.toSet(), hasLength(3));
+  });
+
   test('does not follow redirects carrying the SDK token', () async {
     final redirected = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
     addTearDown(() => redirected.close(force: true));
